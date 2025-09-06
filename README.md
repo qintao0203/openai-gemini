@@ -48,9 +48,9 @@ which is necessary for continuous integration (CI).
   `netlify deploy`
 - Serve locally: `netlify dev`
 - Two different api bases provided:
-  - `/v1` (e.g. `/v1/chat/completions` endpoint)  
+  - `/v1` (e.g. `/v1/chat/completions` endpoint)
     _Functions_ [limits](https://docs.netlify.com/functions/get-started/?fn-language=js#synchronous-function-2)
-  - `/edge/v1`  
+  - `/edge/v1`
     _Edge functions_ [limits](https://docs.netlify.com/edge-functions/limits/)
 
 
@@ -92,7 +92,7 @@ To utilize it, you should enter your API address and your Gemini API key into th
 > Not all software tools allow overriding the OpenAI endpoint, but many do
 > (however these settings can sometimes be deeply hidden).
 
-Typically, you should specify the API base in this format:  
+Typically, you should specify the API base in this format:
 `https://my-super-proxy.vercel.app/v1`
 
 The relevant field may be labeled as "_OpenAI proxy_".
@@ -111,19 +111,19 @@ OPENAI_API_BASE="https://my-super-proxy.vercel.app/v1"
 
 ## Models
 
-Requests use the specified [model] if its name starts with "gemini-", "gemma-", "learnlm-", 
+Requests use the specified [model] if its name starts with "gemini-", "gemma-", "learnlm-",
 or "models/". Otherwise, these defaults apply:
 
-- `chat/completions`: `gemini-2.0-flash`
-- `embeddings`: `text-embedding-004`
+- `chat/completions`: `gemini-2.5-flash`
+- `embeddings`: `gemini-embedding-001`
 
-[model]: https://ai.google.dev/gemini-api/docs/models/gemini
+[model]: https://ai.google.dev/gemini-api/docs/models#model-variations
 
 
 ## Built-in tools
 
 To use the **web search** tool, append ":search" to the model name
-(e.g., "gemini-2.0-flash:search").
+(e.g., "gemini-2.5-flash:search").
 
 Note: The `annotations` message property is not implemented.
 
@@ -133,9 +133,18 @@ Note: The `annotations` message property is not implemented.
 [Vision] and [audio] input supported as per OpenAI [specs].
 Implemented via [`inlineData`](https://ai.google.dev/api/caching#Part).
 
-[vision]: https://platform.openai.com/docs/guides/vision
-[audio]: https://platform.openai.com/docs/guides/audio?audio-generation-quickstart-example=audio-in
+[vision]: https://platform.openai.com/docs/guides/images-vision?api-mode=chat&format=url#giving-a-model-images-as-input
+[audio]: https://platform.openai.com/docs/guides/audio?example=audio-in&lang=curl#add-audio-to-your-existing-application
 [specs]: https://platform.openai.com/docs/api-reference/chat/create
+
+
+## Gemini-specific functions
+
+There are several features supported by Gemini that are not available in OpenAI models
+but can be enabled using the `extra_body` field.
+The most notable of these is [`thinking_config`](https://ai.google.dev/gemini-api/docs/openai#thinking).
+
+For more details, refer to the [Gemini API docs](https://ai.google.dev/gemini-api/docs/openai#extra-body).
 
 ---
 
@@ -163,6 +172,7 @@ Implemented via [`inlineData`](https://ai.google.dev/api/caching#Part).
   - [x] `max_tokens`, `max_completion_tokens`
   - [x] `n` (`candidateCount` <8, not for streaming)
   - [x] `presence_penalty`
+  - [x] `reasoning_effort`
   - [x] `response_format`
       - [x] "json_object"
       - [x] "json_schema" (a select subset of an OpenAPI 3.0 schema object)
@@ -177,8 +187,10 @@ Implemented via [`inlineData`](https://ai.google.dev/api/caching#Part).
   - [x] `tools`
   - [x] `tool_choice`
   - [ ] `parallel_tool_calls` (is always active in Gemini)
+  - [x] [`extra_body`](#gemini-specific-functions)
 
   </details>
 - [ ] `completions`
 - [x] `embeddings`
+  - [x] `dimensions`
 - [x] `models`
